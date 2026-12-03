@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Reproducible experiment output stays local.
+/results/
+
+# Course materials are private local inputs, never publication content.
+/PythonDemo/
+/Titanic_assignment_data/
+/Titanic_assignment_data-115.zip
+*.ipynb
+*.csv
+*.pdf
+*.pptx
+*.zip
+/work/
+
+# Local maintenance tools.
+/scripts/
