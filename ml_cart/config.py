@@ -6,7 +6,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA = PROJECT_ROOT / "PythonDemo/Titanic_assignment_data_1.csv"
-DEFAULT_RESULTS = PROJECT_ROOT / "results/Titanic_assignment_data_1"
+RESULTS_VERSION = "contract-v2"
+DEFAULT_RESULTS = PROJECT_ROOT / "results/Titanic_assignment_data_1" / RESULTS_VERSION
 
 
 @dataclass(frozen=True)

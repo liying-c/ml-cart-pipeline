@@ -1,22 +1,46 @@
 """Read source files and publish complete experiment result files."""
 
+import csv
 import hashlib
 import io
 import json
 import os
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 
 
-def read_dataset(path: Path) -> tuple[pd.DataFrame, dict]:
+@dataclass(frozen=True)
+class SourceSnapshot:
+    path: str
+    sha256: str
+
+
+def read_dataset(path: Path) -> tuple[pd.DataFrame, SourceSnapshot]:
     contents = path.read_bytes()
-    metadata = {
-        "path": str(path.resolve()),
-        "sha256": hashlib.sha256(contents).hexdigest(),
-    }
-    return pd.read_csv(io.BytesIO(contents)), metadata
+    metadata = SourceSnapshot(str(path.resolve()), hashlib.sha256(contents).hexdigest())
+    frame = pd.read_csv(io.BytesIO(contents))
+    # pandas renames duplicate headers; restore them so the contract can reject them.
+    header = next(csv.reader(io.StringIO(contents.decode("utf-8-sig"))), [])
+    if len(header) == len(frame.columns):
+        frame.columns = header
+    return frame, metadata
+
+
+def implementation_digest() -> str:
+    """Identify the executed Python sources, including uncommitted changes."""
+    digest = hashlib.sha256()
+    for path in sorted(Path(__file__).parent.glob("*.py")):
+        digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def save_preparation(report: dict, directory: Path) -> Path:
+    path = directory / "preparation.json"
+    write_text_atomic(path, json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    return path
 
 
 def read_trials(directory: Path) -> list[dict]:

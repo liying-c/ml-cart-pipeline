@@ -49,7 +49,7 @@ def summarize_records(records: list[dict], inner_seeds: list[int]) -> pd.DataFra
             "validation_acc_pct": record["metrics"]["validation_acc_pct"],
         })
     if len(contexts) != 1:
-        raise ValueError("結果混有不同資料、外層 seed、模型 seed 或環境，請用不同 --output-dir 存放各實驗")
+        raise ValueError("結果混有不同資料、切分設定、模型 seed、程式版本或環境，請用不同 --output-dir 存放各實驗")
 
     frame = pd.DataFrame(rows).drop_duplicates()
     frame = frame[frame["inner_seed"].isin(inner_seeds)]
